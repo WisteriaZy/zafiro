@@ -133,6 +133,11 @@ object SessionKeeper {
                 TurnOutcome.Failed -> {
                     roundSeen = false
                 }
+
+                // WHY: a reset idle state carries no outcome, so there is nothing to continue.
+                null -> {
+                    roundSeen = false
+                }
             }
         }
         Logger.i(TAG, "status stream completed, session disarmed")
