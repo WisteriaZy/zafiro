@@ -52,6 +52,9 @@ internal class FloatingBallTouchLayout(
         private set
     var submergedAlpha: Float = FloatingBallTokens.submergedAlpha
         private set
+
+    // WHY: a docked ball keeps its configured opacity; only un-docked states are fully opaque.
+    val restingAlpha: Float get() = if (isSubmerged) submergedAlpha else 1f
     private val snapThresholdPx: Float get() = FloatingBallTokens.snapThreshold * density
     private val escapeDistancePx: Int get() = (FloatingBallTokens.escapeSnapDistance * density).toInt()
 
@@ -244,7 +247,7 @@ internal class FloatingBallTouchLayout(
                 escapeDistancePx = escapeDistancePx,
             )
 
-            animateBallTo(escapeX, ballY) {
+            animateBallTo(escapeX, ballY, targetAlpha = restingAlpha) {
                 onSnapFinished(dockSide, false)
                 onRequestExpand()
             }

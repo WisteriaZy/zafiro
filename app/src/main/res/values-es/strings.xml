@@ -556,6 +556,8 @@
     <string name="ui_settings_floating_ball_session_max_rounds_summary">Finaliza la sesión tras este número de continuaciones automáticas para limitar el consumo</string>
     <string name="ui_settings_keep_alive">Mantener en segundo plano</string>
     <string name="ui_settings_keep_alive_summary">Usa un servicio en primer plano, Shizuku y la vigilancia de accesibilidad para mantenerse activo</string>
+    <string name="ui_settings_accessibility_entry">Servicio de accesibilidad</string>
+    <string name="ui_settings_accessibility_entry_summary">Abre los ajustes del sistema; el color de la burbuja muestra el estado actual</string>
     <string name="ui_settings_general_resident_notification">Notificación residente</string>
     <string name="ui_settings_general_resident_notification_summary">Mostrar estado en vivo y accesos directos en el panel de notificaciones</string>
     <string name="ui_settings_general_turn_notification">Notificaciones de eventos de turnos</string>

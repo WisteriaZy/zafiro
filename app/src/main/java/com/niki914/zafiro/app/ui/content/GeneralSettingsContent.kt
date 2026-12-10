@@ -22,6 +22,7 @@ private const val FLOATING_BALL_NAV_ROW_ID = "general.floating_ball_nav"
 private const val RESIDENT_NOTIFICATION_ROW_ID = "general.resident_notification"
 private const val TURN_NOTIFICATION_ROW_ID = "general.turn_notification"
 private const val KEEP_ALIVE_ROW_ID = "general.keep_alive"
+private const val ACCESSIBILITY_ROW_ID = "general.accessibility"
 private const val LOAD_LAST_ROW_ID = "general.load_last"
 private const val ALWAYS_SHOW_ACTIONS_ROW_ID = "general.always_show_message_actions"
 private const val ALWAYS_SHOW_DETAILED_TOOL_OUTPUT_ROW_ID =
@@ -70,6 +71,11 @@ fun GeneralSettingsContent(
                         summary = stringResource(R.string.ui_settings_keep_alive_summary),
                         checked = uiState.keepAliveEnabled,
                     ),
+                    SettingsRowSpec.Navigation(
+                        id = ACCESSIBILITY_ROW_ID,
+                        title = stringResource(R.string.ui_settings_accessibility_entry),
+                        summary = stringResource(R.string.ui_settings_accessibility_entry_summary),
+                    ),
                 ),
             ),
             SettingsSectionSpec(
@@ -110,6 +116,9 @@ fun GeneralSettingsContent(
                 is SettingsRowAction.Navigate ->
                     when (action.id) {
                         FLOATING_BALL_NAV_ROW_ID -> onPush(FloatingBallSettingsPage)
+                        ACCESSIBILITY_ROW_ID -> viewModel.sendIntent(
+                            GeneralSettingsIntent.OpenAccessibilitySettings
+                        )
                     }
 
                 is SettingsRowAction.ToggleChanged ->

@@ -517,6 +517,8 @@
     <string name="ui_settings_floating_ball_session_max_rounds_summary">達到上限後自動結束會話，避免持續消耗額度</string>
     <string name="ui_settings_keep_alive">後台保活</string>
     <string name="ui_settings_keep_alive_summary">藉助前台服務、Shizuku 與無障礙守護盡量保持後台存活</string>
+    <string name="ui_settings_accessibility_entry">無障礙服務</string>
+    <string name="ui_settings_accessibility_entry_summary">點擊前往系統設定開啟，懸浮球顏色表示目前狀態</string>
     <string name="ui_settings_general_resident_notification">常駐通知</string>
     <string name="ui_settings_general_resident_notification_summary">在通知欄顯示實時狀態與控制入口</string>
     <string name="ui_settings_general_turn_notification">回合事件提醒</string>

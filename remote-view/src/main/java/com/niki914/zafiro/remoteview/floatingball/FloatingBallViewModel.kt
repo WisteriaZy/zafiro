@@ -16,6 +16,7 @@ data class FloatingBallUiState(
     val approvalRequest: ApprovalRequest? = null,
     val isStopEnabled: Boolean = false,
     val isSessionActive: Boolean = false,
+    val isAccessibilityGranted: Boolean = true,
     val yRatio: Float = 0.68f,
     val lastOutcome: TurnOutcome? = null,
 ) {
@@ -38,6 +39,7 @@ sealed interface FloatingBallIntent {
     data class UpdateSubmerged(val submerged: Boolean) : FloatingBallIntent
     data class UpdatePosition(val yRatio: Float) : FloatingBallIntent
     data class UpdateSessionActive(val active: Boolean) : FloatingBallIntent
+    data class UpdateAccessibilityGranted(val granted: Boolean) : FloatingBallIntent
     data class UpdateAgentStatus(
         val preview: String?,
         val isRunning: Boolean,
@@ -129,6 +131,12 @@ class FloatingBallViewModel :
             is FloatingBallIntent.UpdateSessionActive -> {
                 if (intent.active != currentState.isSessionActive) {
                     updateState { copy(isSessionActive = intent.active) }
+                }
+            }
+
+            is FloatingBallIntent.UpdateAccessibilityGranted -> {
+                if (intent.granted != currentState.isAccessibilityGranted) {
+                    updateState { copy(isAccessibilityGranted = intent.granted) }
                 }
             }
 

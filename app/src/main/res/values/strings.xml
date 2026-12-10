@@ -560,6 +560,8 @@
     <string name="ui_settings_floating_ball_session_max_rounds_summary">达到上限后自动结束会话，避免持续消耗额度</string>
     <string name="ui_settings_keep_alive">后台保活</string>
     <string name="ui_settings_keep_alive_summary">借助前台服务、Shizuku 与无障碍守护尽量保持后台存活</string>
+    <string name="ui_settings_accessibility_entry">无障碍服务</string>
+    <string name="ui_settings_accessibility_entry_summary">点击前往系统设置开启，悬浮球颜色表示当前状态</string>
     <string name="ui_settings_general_resident_notification">常驻通知</string>
     <string name="ui_settings_general_resident_notification_summary">在通知栏显示实时状态与控制入口</string>
     <string name="ui_settings_general_turn_notification">回合事件提醒</string>

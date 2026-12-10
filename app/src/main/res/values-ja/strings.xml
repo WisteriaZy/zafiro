@@ -554,6 +554,8 @@
     <string name="ui_settings_floating_ball_session_max_rounds_summary">上限に達するとセッションを終了し、消費を抑えます</string>
     <string name="ui_settings_keep_alive">バックグラウンド維持</string>
     <string name="ui_settings_keep_alive_summary">フォアグラウンドサービス、Shizuku、アクセシビリティ監視でバックグラウンドでの維持を図ります</string>
+    <string name="ui_settings_accessibility_entry">アクセシビリティ</string>
+    <string name="ui_settings_accessibility_entry_summary">システム設定を開きます。フローティングボールの色が現在の状態を示します</string>
     <string name="ui_settings_general_resident_notification">常駐通知</string>
     <string name="ui_settings_general_resident_notification_summary">通知パネルにリアルタイムの状態とコントロールを表示</string>
     <string name="ui_settings_general_turn_notification">ターン通知</string>

@@ -570,6 +570,8 @@
     <string name="ui_settings_floating_ball_session_max_rounds_summary">ينهي الجلسة بعد هذا العدد من المتابعات التلقائية للحد من الاستهلاك</string>
     <string name="ui_settings_keep_alive">الإبقاء في الخلفية</string>
     <string name="ui_settings_keep_alive_summary">يستخدم خدمة أمامية وShizuku ومراقبة إمكانية الوصول للإبقاء على التطبيق حيًّا</string>
+    <string name="ui_settings_accessibility_entry">خدمة إمكانية الوصول</string>
+    <string name="ui_settings_accessibility_entry_summary">يفتح إعدادات النظام؛ يعرض لون الكرة الحالة الحالية</string>
     <string name="ui_settings_general_resident_notification">إشعار دائم</string>
     <string name="ui_settings_general_resident_notification_summary">عرض الحالة المباشرة ومداخل التحكم في شريط الإشعارات</string>
     <string name="ui_settings_general_turn_notification">تنبيه أحداث الجولة</string>

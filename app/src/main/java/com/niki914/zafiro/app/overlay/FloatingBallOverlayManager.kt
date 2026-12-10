@@ -33,6 +33,10 @@ import com.niki914.zafiro.api.telemetry.Metrics
 import com.niki914.zafiro.api.text.PreviewMarkers
 import com.niki914.zafiro.app.MainActivity
 import com.niki914.zafiro.app.session.SessionKeeper
+import com.niki914.zafiro.business.permission.Permission
+import com.niki914.zafiro.business.permission.PermissionManager
+import com.niki914.zafiro.business.permission.PermissionState
+import com.niki914.zafiro.service.findService
 import com.niki914.zafiro.app.ui.model.ThemeController
 import com.niki914.zafiro.app.ui.model.ToolPresentation
 import com.niki914.zafiro.remoteview.floatingball.DockSide
@@ -47,6 +51,7 @@ import com.niki914.zafiro.remoteview.floatingball.FloatingBallViewModel
 import com.niki914.zafiro.repo.XRepo
 import com.niki914.zafiro.service.requireService
 import kotlinx.coroutines.CancellableContinuation
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.suspendCancellableCoroutine
@@ -58,6 +63,7 @@ object FloatingBallOverlayManager {
 
     private const val TAG = "niki914_zafiro_FloatingBallOverlay"
     private const val INITIAL_Y_RATIO = 0.68f
+    private const val ACCESSIBILITY_POLL_MS = 4_000L
 
     private val mainHandler = Handler(Looper.getMainLooper())
 
@@ -189,6 +195,7 @@ object FloatingBallOverlayManager {
 
             lateinit var ballLayout: FloatingBallTouchLayout
             lateinit var cardLayout: FloatingCardTouchLayout
+            var morphBaseAlpha = 1f
 
             owner.lifecycleScope.launch {
                 vmInstance.uiEffect.collect { effect ->
@@ -280,6 +287,8 @@ object FloatingBallOverlayManager {
                 dockSideProvider = { dockSide },
                 isSubmergedProvider = { isSubmerged },
                 onRequestExpand = {
+                    // WHY: keep the docked transparency while the card fades in, instead of forcing full opacity.
+                    morphBaseAlpha = ballLayout.alpha.coerceIn(0f, 1f)
                     val currentDock = vmInstance.uiStateFlow.value.dockSide
                     cardLayout.openAt(ballLayout.ballX, ballLayout.ballY, currentDock)
                     vmInstance.sendIntent(FloatingBallIntent.CommitExpand)
@@ -314,6 +323,16 @@ object FloatingBallOverlayManager {
                 }
             }
 
+            owner.lifecycleScope.launch {
+                val permissions = findService<PermissionManager>()
+                while (true) {
+                    val granted = permissions == null ||
+                            permissions.status(Permission.ACCESSIBILITY) == PermissionState.GRANTED
+                    vmInstance.sendIntent(FloatingBallIntent.UpdateAccessibilityGranted(granted))
+                    delay(ACCESSIBILITY_POLL_MS)
+                }
+            }
+
             val ballComposeView = ComposeView(appContext).apply {
                 setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnDetachedFromWindow)
                 setContent {
@@ -329,7 +348,9 @@ object FloatingBallOverlayManager {
                         themeStyle = themePrefs.themeStyle,
                         uiStyleLookup = ThemeController.uiStyleLookup(),
                     ) {
+                        val ballUiState by vmInstance.uiStateFlow.collectAsState()
                         FloatingBallCollapsedBall(
+                            accessibilityGranted = ballUiState.isAccessibilityGranted,
                             onClick = {
                                 Metrics.featureUse("floating_ball")
                                 vmInstance.sendIntent(FloatingBallIntent.RequestExpand)
@@ -356,13 +377,15 @@ object FloatingBallOverlayManager {
                 },
                 onCardCollapseStarting = { anchorX, anchorY ->
                     ballLayout.syncPosition(anchorX, anchorY)
-                    ballLayout.alpha = 1f
+                    // WHY: the ball is off the edge while expanded, so it collapses back at full opacity.
+                    morphBaseAlpha = ballLayout.restingAlpha
+                    ballLayout.alpha = morphBaseAlpha
                     ballLayout.visibility = View.VISIBLE
                 },
                 onCardCollapseCompleted = { finalBallX, finalBallY, snapDock ->
                     ballLayout.syncPosition(finalBallX, finalBallY)
                     ballLayout.visibility = View.VISIBLE
-                    ballLayout.alpha = 1f
+                    ballLayout.alpha = morphBaseAlpha
                     cardLayout.visibility = View.GONE
                     if (snapDock != null) {
                         vmInstance.sendIntent(FloatingBallIntent.UpdateDockSide(snapDock))
@@ -370,6 +393,7 @@ object FloatingBallOverlayManager {
                         ballLayout.snapToEdge(snapDock)
                     } else {
                         vmInstance.sendIntent(FloatingBallIntent.UpdateSubmerged(false))
+                        ballLayout.alpha = 1f
                     }
                 },
             ).apply {
@@ -432,7 +456,7 @@ object FloatingBallOverlayManager {
                                 cardLayout.notifyCollapseFinished()
                             },
                             onBallAlphaChanged = { alpha ->
-                                ballLayout.alpha = alpha
+                                ballLayout.alpha = alpha * morphBaseAlpha
                                 if (alpha <= 0f) {
                                     ballLayout.visibility = View.INVISIBLE
                                     ballLayout.alpha = 1f

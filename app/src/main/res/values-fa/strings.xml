@@ -562,6 +562,8 @@
     <string name="ui_settings_floating_ball_session_max_rounds_summary">پس از این تعداد ادامهٔ خودکار، نشست پایان می‌یابد تا مصرف محدود بماند</string>
     <string name="ui_settings_keep_alive">زنده نگه داشتن در پس‌زمینه</string>
     <string name="ui_settings_keep_alive_summary">با سرویس پیش‌زمینه، Shizuku و پایش دسترس‌پذیری برنامه را زنده نگه می‌دارد</string>
+    <string name="ui_settings_accessibility_entry">سرویس دسترس‌پذیری</string>
+    <string name="ui_settings_accessibility_entry_summary">تنظیمات سیستم را باز می‌کند؛ رنگ حباب وضعیت فعلی را نشان می‌دهد</string>
     <string name="ui_settings_general_resident_notification">اعلان ماندگار</string>
     <string name="ui_settings_general_resident_notification_summary">نمایش وضعیت زنده و ورودی کنترل در نوار اعلان</string>
     <string name="ui_settings_general_turn_notification">یادآوری رویداد نوبت</string>

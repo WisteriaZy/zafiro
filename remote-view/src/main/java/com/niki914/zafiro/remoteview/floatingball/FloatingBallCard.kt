@@ -123,14 +123,23 @@ fun FloatingBallActionButton(
 fun FloatingBallCollapsedBall(
     onClick: () -> Unit = {},
     modifier: Modifier = Modifier,
-    backgroundColor: Color = MaterialTheme.colorScheme.primaryContainer,
-    contentColor: Color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.72f),
+    accessibilityGranted: Boolean = true,
+    backgroundColor: Color = if (accessibilityGranted) {
+        MaterialTheme.colorScheme.primaryContainer
+    } else {
+        MaterialTheme.colorScheme.errorContainer
+    },
+    contentColor: Color = if (accessibilityGranted) {
+        MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.72f)
+    } else {
+        MaterialTheme.colorScheme.onErrorContainer.copy(alpha = 0.9f)
+    },
 ) {
     FloatingBallActionButton(
         icon = ImageVector.vectorResource(R.drawable.ic_remote_view),
         onClick = onClick,
         modifier = modifier,
-        contentDescription = "Floating Ball",
+        contentDescription = if (accessibilityGranted) "Floating Ball" else "Floating Ball (accessibility off)",
         backgroundColor = backgroundColor,
         contentColor = contentColor,
         iconSize = 18.dp,

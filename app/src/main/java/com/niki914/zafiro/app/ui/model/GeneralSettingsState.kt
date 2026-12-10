@@ -1,7 +1,11 @@
 package com.niki914.zafiro.app.ui.model
 
+import android.content.Intent
+import android.provider.Settings
 import com.niki914.logging.Logger
 import com.niki914.uikit.base.ComposeMVIViewModel
+import com.niki914.zafiro.api.util.runCatchingCancellable
+import com.niki914.zafiro.business.application.ApplicationService
 import com.niki914.zafiro.business.permission.Permission
 import com.niki914.zafiro.business.permission.PermissionManager
 import com.niki914.zafiro.business.permission.PermissionState
@@ -28,6 +32,7 @@ sealed interface GeneralSettingsIntent {
     data class ToggleAlwaysShowDetailedToolOutput(val enabled: Boolean) : GeneralSettingsIntent
     data class ToggleVoiceAssistantIsolatedSession(val enabled: Boolean) : GeneralSettingsIntent
     data class ToggleKeepAlive(val enabled: Boolean) : GeneralSettingsIntent
+    data object OpenAccessibilitySettings : GeneralSettingsIntent
 }
 
 class GeneralSettingsViewModel :
@@ -52,6 +57,7 @@ class GeneralSettingsViewModel :
                 toggleVoiceAssistantIsolatedSession(intent.enabled)
 
             is GeneralSettingsIntent.ToggleKeepAlive -> toggleKeepAlive(intent.enabled)
+            GeneralSettingsIntent.OpenAccessibilitySettings -> openAccessibilitySettings()
         }
     }
 
@@ -148,6 +154,14 @@ class GeneralSettingsViewModel :
     }
 
     // WHY: keep-alive relies on the foreground service, so its notification permission is the only hard prerequisite.
+    private fun openAccessibilitySettings() {
+        val app = requireService<ApplicationService>().getApplication()
+        val intent = Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        runCatchingCancellable { app.startActivity(intent) }
+            .onFailure { Logger.w(TAG, "open accessibility settings failed: ${it.message}") }
+    }
+
     private suspend fun toggleKeepAlive(enabled: Boolean) {
         if (!enabled) {
             updateState { copy(keepAliveEnabled = false) }

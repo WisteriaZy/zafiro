@@ -516,6 +516,8 @@
     <string name="ui_settings_floating_ball_session_max_rounds_summary">Сессия завершается после указанного числа автопродолжений, чтобы ограничить расход</string>
     <string name="ui_settings_keep_alive">Поддержание в фоне</string>
     <string name="ui_settings_keep_alive_summary">Использует foreground-сервис, Shizuku и контроль доступности, чтобы процесс оставался живым</string>
+    <string name="ui_settings_accessibility_entry">Служба доступности</string>
+    <string name="ui_settings_accessibility_entry_summary">Открывает системные настройки; цвет шара показывает текущее состояние</string>
     <string name="ui_settings_general_resident_notification">Постоянное уведомление</string>
     <string name="ui_settings_general_resident_notification_summary">Показывает текущее состояние и кнопки управления в шторке уведомлений</string>
     <string name="ui_settings_general_turn_notification">Уведомления о событиях раунда</string>

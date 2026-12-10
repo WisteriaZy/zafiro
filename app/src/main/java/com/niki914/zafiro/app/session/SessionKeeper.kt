@@ -1,12 +1,10 @@
 package com.niki914.zafiro.app.session
 
 import com.niki914.logging.Logger
-import com.niki914.zafiro.api.Agent
 import com.niki914.zafiro.api.AgentControl
 import com.niki914.zafiro.api.AgentManager
 import com.niki914.zafiro.api.TurnStart
 import com.niki914.zafiro.api.model.AgentState
-import com.niki914.zafiro.api.model.Draft
 import com.niki914.zafiro.api.model.TurnOutcome
 import com.niki914.zafiro.api.model.isRunning
 import com.niki914.zafiro.repo.DEFAULT_SESSION_PROMPT
@@ -21,6 +19,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 // WHY: a kept-alive session never lets the model end the conversation; each completed turn re-injects a continuation prompt.
 object SessionKeeper {
@@ -44,19 +43,8 @@ object SessionKeeper {
         Logger.i(TAG, "session armed")
         watchJob?.cancel()
         watchJob = scope.launch { watch() }
-        kickOffIfIdle()
-    }
-
-    // WHY: arming a session on an idle conversation must produce visible progress instead of a dead button.
-    private fun kickOffIfIdle() {
-        val agent = findService<AgentManager>()?.main ?: return
-        if (agent.status.value.isRunning || agent.conversation.value.turns.isEmpty()) return
-        scope.launch {
-            delay(CONTINUE_DELAY_MS)
-            if (activeFlow.value) {
-                continueTurn(round = 0)
-            }
-        }
+        // WHY: starting a session must immediately send the continuation prompt so the model has something to do.
+        scope.launch { continueTurn(round = 0) }
     }
 
     fun stop() {
@@ -153,27 +141,21 @@ object SessionKeeper {
             return
         }
         val prompt = XRepo.floatingBallSessionPrompt().trim().ifBlank { DEFAULT_SESSION_PROMPT }
-        val previousDraft = agent.draft.value
-        agent.updateDraft { it.copy(text = prompt) }
-        when (agent.stream(SOURCE)) {
-            TurnStart.Started -> Logger.i(TAG, "auto continue round=$round promptLength=${prompt.length}")
-
-            TurnStart.Busy -> {
-                restoreDraft(agent, prompt, previousDraft)
-                Logger.d(TAG, "auto continue skipped reason=busy")
+        // WHY: the agent mutates turn bookkeeping without synchronization, so submission stays on the main thread.
+        val start = withContext(Dispatchers.Main.immediate) {
+            val previousDraft = agent.draft.value
+            agent.updateDraft { it.copy(text = prompt) }
+            val result = agent.stream(SOURCE)
+            if (result != TurnStart.Started) {
+                // WHY: restore only when the draft still holds the injected text so concurrent typing is never lost.
+                agent.updateDraft { current -> if (current.text == prompt) previousDraft else current }
             }
-
-            TurnStart.DraftEmpty -> {
-                restoreDraft(agent, prompt, previousDraft)
-                Logger.d(TAG, "auto continue skipped reason=draftEmpty")
-            }
+            result
         }
-    }
-
-    // WHY: restore only when the draft still holds the injected text so concurrent user typing is never clobbered.
-    private fun restoreDraft(agent: Agent, prompt: String, previous: Draft) {
-        agent.updateDraft { current ->
-            if (current.text == prompt) previous else current
+        when (start) {
+            TurnStart.Started -> Logger.i(TAG, "session turn started round=$round")
+            TurnStart.Busy -> Logger.d(TAG, "session turn skipped reason=busy")
+            TurnStart.DraftEmpty -> Logger.d(TAG, "session turn skipped reason=draftEmpty")
         }
     }
 }
