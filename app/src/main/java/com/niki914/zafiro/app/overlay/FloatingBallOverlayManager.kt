@@ -32,6 +32,7 @@ import com.niki914.zafiro.api.model.isRunning
 import com.niki914.zafiro.api.telemetry.Metrics
 import com.niki914.zafiro.api.text.PreviewMarkers
 import com.niki914.zafiro.app.MainActivity
+import com.niki914.zafiro.app.session.SessionKeeper
 import com.niki914.zafiro.app.ui.model.ThemeController
 import com.niki914.zafiro.app.ui.model.ToolPresentation
 import com.niki914.zafiro.remoteview.floatingball.DockSide
@@ -220,6 +221,14 @@ object FloatingBallOverlayManager {
                             runCatching { requireService<AgentControl>() }.getOrNull()?.stop()
                         }
 
+                        FloatingBallEffect.StartSession -> {
+                            SessionKeeper.start()
+                        }
+
+                        FloatingBallEffect.StopSession -> {
+                            SessionKeeper.stop()
+                        }
+
                         FloatingBallEffect.LaunchApp -> {
                             val intent = Intent(appContext, MainActivity::class.java).apply {
                                 flags =
@@ -253,6 +262,12 @@ object FloatingBallOverlayManager {
                             lastOutcome = (state as? AgentState.Idle)?.lastOutcome,
                         )
                     )
+                }
+            }
+
+            owner.lifecycleScope.launch {
+                SessionKeeper.active.collect { active ->
+                    vmInstance.sendIntent(FloatingBallIntent.UpdateSessionActive(active))
                 }
             }
 
@@ -373,6 +388,7 @@ object FloatingBallOverlayManager {
                     val seed = themePrefs.seedColor?.let { Color(it) }
 
                     val uiState by vmInstance.uiStateFlow.collectAsState()
+                    val expandedOpacityPercent by XRepo.floatingBallExpandedOpacityPercentSetting.collectAsState()
 
                     BaseTheme(
                         darkTheme = isDark,
@@ -388,6 +404,8 @@ object FloatingBallOverlayManager {
                             approvalRequest = uiState.approvalRequest,
                             isApprovalPending = uiState.isApprovalPending,
                             isStopEnabled = uiState.isStopEnabled,
+                            isSessionActive = uiState.isSessionActive,
+                            cardOpacity = (expandedOpacityPercent / 100f).coerceIn(0.1f, 1f),
                             onBallClick = {},
                             onMinimize = {
                                 vmInstance.sendIntent(FloatingBallIntent.RequestCollapse())
@@ -397,6 +415,9 @@ object FloatingBallOverlayManager {
                             },
                             onStop = {
                                 vmInstance.sendIntent(FloatingBallIntent.StopAgent)
+                            },
+                            onToggleSession = {
+                                vmInstance.sendIntent(FloatingBallIntent.ToggleSession)
                             },
                             onAllow = {
                                 vmInstance.sendIntent(FloatingBallIntent.AllowApproval)

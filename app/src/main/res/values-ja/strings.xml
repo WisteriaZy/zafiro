@@ -545,6 +545,15 @@
     <string name="ui_settings_floating_ball_opacity_summary">画面端に固定された時のフローティングボールの透明度</string>
     <string name="ui_settings_floating_ball_submerged_offset">画面端の収納の深さ</string>
     <string name="ui_settings_floating_ball_submerged_offset_summary">固定時に画面端に引き込む距離</string>
+    <string name="ui_settings_floating_ball_expanded_opacity">展開時の不透明度</string>
+    <string name="ui_settings_floating_ball_expanded_opacity_summary">フローティングボールを展開したときの透明度</string>
+    <string name="ui_settings_floating_ball_session_prompt">継続プロンプト</string>
+    <string name="ui_settings_floating_ball_session_prompt_summary">セッション維持中にモデルがターンを終えたとき自動送信するプロンプト</string>
+    <string name="ui_settings_floating_ball_session_prompt_placeholder">例：続けて</string>
+    <string name="ui_settings_floating_ball_session_max_rounds">自動継続の上限回数</string>
+    <string name="ui_settings_floating_ball_session_max_rounds_summary">上限に達するとセッションを終了し、消費を抑えます</string>
+    <string name="ui_settings_keep_alive">バックグラウンド維持</string>
+    <string name="ui_settings_keep_alive_summary">フォアグラウンドサービス、Shizuku、アクセシビリティ監視でバックグラウンドでの維持を図ります</string>
     <string name="ui_settings_general_resident_notification">常駐通知</string>
     <string name="ui_settings_general_resident_notification_summary">通知パネルにリアルタイムの状態とコントロールを表示</string>
     <string name="ui_settings_general_turn_notification">ターン通知</string>
@@ -604,6 +613,8 @@
     <string name="ui_settings_configure_protocol_hint">プロトコル切り替え後、エンドポイントがプロトコルと一致しているか確認してください。</string>
     <string name="ui_settings_configure_thinking_label">思考強度</string>
     <string name="ui_settings_configure_thinking_hint">デフォルトでモデル推奨設定に従います。プロバイダーに拒絶された場合は強度を下げてください。</string>
+    <string name="ui_settings_configure_fallback_rank">予備チャネルの順序</string>
+    <string name="ui_settings_configure_fallback_rank_summary">プライマリが失敗したときにこの順序で切り替えます。0 は予備として使わない設定です</string>
     <string name="ui_home_model_sheet_title">現在の設定</string>
     <string name="ui_home_model_sheet_section_config">設定</string>
     <string name="ui_home_model_sheet_section_thinking">思考の強さ</string>

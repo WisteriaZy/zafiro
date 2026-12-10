@@ -104,6 +104,7 @@ fun SavedConfigDetailContent(
             onHeadersChange = { viewModel.sendIntent(ConfigureIntent.UpdateHeaders(it)) },
             onProtocolSelected = { viewModel.sendIntent(ConfigureIntent.SelectProtocol(it)) },
             onThinkingLevelSelected = { viewModel.sendIntent(ConfigureIntent.UpdateThinkingLevel(it)) },
+            onFallbackRankChange = { viewModel.sendIntent(ConfigureIntent.UpdateFallbackRank(it)) },
             onSupportsImagesChange = { enabled ->
                 viewModel.sendIntent(ConfigureIntent.UpdateSupportsImages(enabled))
             },
@@ -189,6 +190,7 @@ private fun SavedConfigDetailContentBody(
     onHeadersChange: (String) -> Unit,
     onProtocolSelected: (String) -> Unit,
     onThinkingLevelSelected: (String) -> Unit,
+    onFallbackRankChange: (Int) -> Unit,
     onSupportsImagesChange: (Boolean) -> Unit,
     onToggleApiKeyVisibility: () -> Unit,
     onOpenPromptEdit: () -> Unit,
@@ -252,5 +254,13 @@ private fun SavedConfigDetailContentBody(
             onMaxTokensChange = onMaxTokensChange,
             onContextWindowChange = onContextWindowChange,
         )
+
+        if (!showEndpointOverrideToggle) {
+            ConfigureFallbackSettingsBlock(
+                uiState = uiState,
+                fieldController = fieldController,
+                onFallbackRankChange = onFallbackRankChange,
+            )
+        }
     }
 }

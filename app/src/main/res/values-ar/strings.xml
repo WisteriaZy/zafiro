@@ -561,6 +561,15 @@
     <string name="ui_settings_floating_ball_opacity_summary">شفافية الكرة العائمة وهي ملتصقة بحافة الشاشة</string>
     <string name="ui_settings_floating_ball_submerged_offset">عمق الانكماش عند الحافة</string>
     <string name="ui_settings_floating_ball_submerged_offset_summary">المسافة التي تنكمش بها داخل حافة الشاشة عند التوقف</string>
+    <string name="ui_settings_floating_ball_expanded_opacity">الشفافية عند التوسّع</string>
+    <string name="ui_settings_floating_ball_expanded_opacity_summary">شفافية الكرة العائمة عندما تكون موسّعة</string>
+    <string name="ui_settings_floating_ball_session_prompt">مطالبة المتابعة</string>
+    <string name="ui_settings_floating_ball_session_prompt_summary">المطالبة التي تُرسل تلقائيًا عندما ينهي النموذج الجولة أثناء إبقاء الجلسة</string>
+    <string name="ui_settings_floating_ball_session_prompt_placeholder">مثال: تابع</string>
+    <string name="ui_settings_floating_ball_session_max_rounds">الحد الأقصى للمتابعة التلقائية</string>
+    <string name="ui_settings_floating_ball_session_max_rounds_summary">ينهي الجلسة بعد هذا العدد من المتابعات التلقائية للحد من الاستهلاك</string>
+    <string name="ui_settings_keep_alive">الإبقاء في الخلفية</string>
+    <string name="ui_settings_keep_alive_summary">يستخدم خدمة أمامية وShizuku ومراقبة إمكانية الوصول للإبقاء على التطبيق حيًّا</string>
     <string name="ui_settings_general_resident_notification">إشعار دائم</string>
     <string name="ui_settings_general_resident_notification_summary">عرض الحالة المباشرة ومداخل التحكم في شريط الإشعارات</string>
     <string name="ui_settings_general_turn_notification">تنبيه أحداث الجولة</string>
@@ -614,6 +623,8 @@
     <string name="ui_settings_configure_protocol_hint">بعد تبديل البروتوكول، تأكد أن نقطة النهاية تطابقه.</string>
     <string name="ui_settings_configure_thinking_label">جهد التفكير</string>
     <string name="ui_settings_configure_thinking_hint">يتبع إعداد النموذج افتراضيًا. خفّض الجهد إذا رفضه مزود الخدمة.</string>
+    <string name="ui_settings_configure_fallback_rank">ترتيب القنوات الاحتياطية</string>
+    <string name="ui_settings_configure_fallback_rank_summary">تُجرَّب القنوات بهذا الترتيب عند فشل القناة الأساسية؛ وتعني 0 عدم استخدامها كاحتياطية</string>
     <string name="ui_home_model_sheet_title">التكوين الحالي</string>
     <string name="ui_home_model_sheet_section_config">التكوين</string>
     <string name="ui_home_model_sheet_section_thinking">قوة التفكير</string>

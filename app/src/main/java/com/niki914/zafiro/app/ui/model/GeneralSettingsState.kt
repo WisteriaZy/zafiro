@@ -15,6 +15,7 @@ data class GeneralSettingsUiState(
     val alwaysShowMessageActions: Boolean = true,
     val alwaysShowDetailedToolOutput: Boolean = false,
     val voiceAssistantIsolatedSession: Boolean = true,
+    val keepAliveEnabled: Boolean = false,
     val isLoading: Boolean = false,
 )
 
@@ -26,6 +27,7 @@ sealed interface GeneralSettingsIntent {
     data class ToggleAlwaysShowMessageActions(val enabled: Boolean) : GeneralSettingsIntent
     data class ToggleAlwaysShowDetailedToolOutput(val enabled: Boolean) : GeneralSettingsIntent
     data class ToggleVoiceAssistantIsolatedSession(val enabled: Boolean) : GeneralSettingsIntent
+    data class ToggleKeepAlive(val enabled: Boolean) : GeneralSettingsIntent
 }
 
 class GeneralSettingsViewModel :
@@ -48,6 +50,8 @@ class GeneralSettingsViewModel :
 
             is GeneralSettingsIntent.ToggleVoiceAssistantIsolatedSession ->
                 toggleVoiceAssistantIsolatedSession(intent.enabled)
+
+            is GeneralSettingsIntent.ToggleKeepAlive -> toggleKeepAlive(intent.enabled)
         }
     }
 
@@ -60,6 +64,7 @@ class GeneralSettingsViewModel :
             val voiceAssistantIsolatedSession = XRepo.voiceAssistantIsolatedSession()
             val residentNotificationEnabled = XRepo.residentNotificationEnabled()
             val turnNotificationEnabled = XRepo.turnNotificationEnabled()
+            val keepAliveEnabled = XRepo.keepAliveEnabled()
             updateState {
                 copy(
                     loadLastConversation = loadLastConversation,
@@ -68,6 +73,7 @@ class GeneralSettingsViewModel :
                     voiceAssistantIsolatedSession = voiceAssistantIsolatedSession,
                     residentNotificationEnabled = residentNotificationEnabled,
                     turnNotificationEnabled = turnNotificationEnabled,
+                    keepAliveEnabled = keepAliveEnabled,
                     isLoading = false,
                 )
             }
@@ -139,6 +145,19 @@ class GeneralSettingsViewModel :
             e.printStackTrace()
             throw e
         }
+    }
+
+    // WHY: keep-alive relies on the foreground service, so its notification permission is the only hard prerequisite.
+    private suspend fun toggleKeepAlive(enabled: Boolean) {
+        if (!enabled) {
+            updateState { copy(keepAliveEnabled = false) }
+            XRepo.setKeepAliveEnabled(false)
+            XRepo.setKeepAliveAccessibilityArmed(false)
+            return
+        }
+        if (!ensurePermission(Permission.NOTIFICATION)) return
+        updateState { copy(keepAliveEnabled = true) }
+        XRepo.setKeepAliveEnabled(true)
     }
 
     private companion object {

@@ -508,6 +508,15 @@
     <string name="ui_settings_floating_ball_opacity_summary">懸浮球貼邊停靠時的透明度</string>
     <string name="ui_settings_floating_ball_submerged_offset">貼邊收起深度</string>
     <string name="ui_settings_floating_ball_submerged_offset_summary">停靠時縮進螢幕邊緣的距離</string>
+    <string name="ui_settings_floating_ball_expanded_opacity">展開不透明度</string>
+    <string name="ui_settings_floating_ball_expanded_opacity_summary">懸浮窗展開後的透明度</string>
+    <string name="ui_settings_floating_ball_session_prompt">繼續提示詞</string>
+    <string name="ui_settings_floating_ball_session_prompt_summary">會話保活時模型結束回合後自動發送的提示詞</string>
+    <string name="ui_settings_floating_ball_session_prompt_placeholder">例如：繼續</string>
+    <string name="ui_settings_floating_ball_session_max_rounds">最大自動續接次數</string>
+    <string name="ui_settings_floating_ball_session_max_rounds_summary">達到上限後自動結束會話，避免持續消耗額度</string>
+    <string name="ui_settings_keep_alive">後台保活</string>
+    <string name="ui_settings_keep_alive_summary">藉助前台服務、Shizuku 與無障礙守護盡量保持後台存活</string>
     <string name="ui_settings_general_resident_notification">常駐通知</string>
     <string name="ui_settings_general_resident_notification_summary">在通知欄顯示實時狀態與控制入口</string>
     <string name="ui_settings_general_turn_notification">回合事件提醒</string>
@@ -567,6 +576,8 @@
     <string name="ui_settings_configure_protocol_hint">切換協議後，請確認端點與協議匹配。</string>
     <string name="ui_settings_configure_thinking_label">思考強度</string>
     <string name="ui_settings_configure_thinking_hint">預設遵循模型配置。若服務商報錯請調低強度。</string>
+    <string name="ui_settings_configure_fallback_rank">備用渠道順序</string>
+    <string name="ui_settings_configure_fallback_rank_summary">主渠道不可用時按此順序切換，0 表示不參與備用</string>
     <string name="ui_home_model_sheet_title">目前配置</string>
     <string name="ui_home_model_sheet_section_config">配置</string>
     <string name="ui_home_model_sheet_section_thinking">思考強度</string>

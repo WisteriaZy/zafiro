@@ -547,6 +547,15 @@
     <string name="ui_settings_floating_ball_opacity_summary">Transparency of the floating ball when docked to the screen edge</string>
     <string name="ui_settings_floating_ball_submerged_offset">Edge Inset Distance</string>
     <string name="ui_settings_floating_ball_submerged_offset_summary">Distance recessed into the screen edge when docked</string>
+    <string name="ui_settings_floating_ball_expanded_opacity">Expanded Opacity</string>
+    <string name="ui_settings_floating_ball_expanded_opacity_summary">Transparency of the floating ball while expanded</string>
+    <string name="ui_settings_floating_ball_session_prompt">Continuation Prompt</string>
+    <string name="ui_settings_floating_ball_session_prompt_summary">Prompt sent automatically when the model ends a turn while the session is kept alive</string>
+    <string name="ui_settings_floating_ball_session_prompt_placeholder">For example: continue</string>
+    <string name="ui_settings_floating_ball_session_max_rounds">Max Auto Continues</string>
+    <string name="ui_settings_floating_ball_session_max_rounds_summary">Ends the session after this many automatic continuations to cap usage</string>
+    <string name="ui_settings_keep_alive">Background Keep-Alive</string>
+    <string name="ui_settings_keep_alive_summary">Uses a foreground service, Shizuku and an accessibility watchdog to stay alive</string>
     <string name="ui_settings_general_resident_notification">Resident Notification</string>
     <string name="ui_settings_general_resident_notification_summary">Show live status and controls in the notification drawer</string>
     <string name="ui_settings_general_turn_notification">Turn event notifications</string>
@@ -606,6 +615,8 @@
     <string name="ui_settings_configure_protocol_hint">After switching protocols, confirm the endpoint matches the protocol.</string>
     <string name="ui_settings_configure_thinking_label">Thinking Effort</string>
     <string name="ui_settings_configure_thinking_hint">Follows model defaults by default. Lower effort if rejected by the provider.</string>
+    <string name="ui_settings_configure_fallback_rank">Backup Channel Order</string>
+    <string name="ui_settings_configure_fallback_rank_summary">Channels are tried in this order when the primary fails; 0 disables backup</string>
     <string name="ui_home_model_sheet_title">Current Configuration</string>
     <string name="ui_home_model_sheet_section_config">Configuration</string>
     <string name="ui_home_model_sheet_section_thinking">Thinking Effort</string>

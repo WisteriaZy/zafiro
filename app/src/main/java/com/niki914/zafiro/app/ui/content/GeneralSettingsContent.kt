@@ -21,6 +21,7 @@ import com.niki914.zafiro.app.ui.nav.ZafiroPage
 private const val FLOATING_BALL_NAV_ROW_ID = "general.floating_ball_nav"
 private const val RESIDENT_NOTIFICATION_ROW_ID = "general.resident_notification"
 private const val TURN_NOTIFICATION_ROW_ID = "general.turn_notification"
+private const val KEEP_ALIVE_ROW_ID = "general.keep_alive"
 private const val LOAD_LAST_ROW_ID = "general.load_last"
 private const val ALWAYS_SHOW_ACTIONS_ROW_ID = "general.always_show_message_actions"
 private const val ALWAYS_SHOW_DETAILED_TOOL_OUTPUT_ROW_ID =
@@ -62,6 +63,12 @@ fun GeneralSettingsContent(
                         title = stringResource(R.string.ui_settings_general_turn_notification),
                         summary = stringResource(R.string.ui_settings_general_turn_notification_summary),
                         checked = uiState.turnNotificationEnabled,
+                    ),
+                    SettingsRowSpec.Toggle(
+                        id = KEEP_ALIVE_ROW_ID,
+                        title = stringResource(R.string.ui_settings_keep_alive),
+                        summary = stringResource(R.string.ui_settings_keep_alive_summary),
+                        checked = uiState.keepAliveEnabled,
                     ),
                 ),
             ),
@@ -117,6 +124,10 @@ fun GeneralSettingsContent(
                             GeneralSettingsIntent.ToggleTurnNotification(
                                 action.checked
                             )
+                        )
+
+                        KEEP_ALIVE_ROW_ID -> viewModel.sendIntent(
+                            GeneralSettingsIntent.ToggleKeepAlive(action.checked)
                         )
 
                         LOAD_LAST_ROW_ID -> viewModel.sendIntent(

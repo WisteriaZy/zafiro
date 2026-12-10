@@ -16,6 +16,9 @@ interface RuntimeSettingsGateway {
         configId: String? = null,
     ): RuntimeLlmConfig
 
+    // WHY: ordered backup channel ids; the engine walks them only when the primary channel fails before any output.
+    suspend fun readLlmFallbackConfigIds(configId: String?): List<String> = emptyList()
+
     suspend fun listEnabledSkills(): List<RuntimeSkillMetadata> = emptyList()
 
     suspend fun loadSkill(id: String): RuntimeLoadedSkill? = null

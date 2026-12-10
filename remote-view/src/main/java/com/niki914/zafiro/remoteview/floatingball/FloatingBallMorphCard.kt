@@ -26,11 +26,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.OpenInNew
-import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.CloseFullscreen
 import androidx.compose.material.icons.filled.Pause
+import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.Stop
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -78,10 +79,13 @@ fun FloatingBallMorphCard(
     approvalRequest: ApprovalRequest? = null,
     isApprovalPending: Boolean = approvalRequest != null,
     isStopEnabled: Boolean = true,
+    isSessionActive: Boolean = false,
+    cardOpacity: Float = 1f,
     onBallClick: () -> Unit = {},
     onMinimize: () -> Unit = {},
     onJumpToApp: () -> Unit = {},
     onStop: () -> Unit = {},
+    onToggleSession: () -> Unit = {},
     onAllow: () -> Unit = {},
     onDeny: () -> Unit = {},
     onOpenDetail: () -> Unit = {},
@@ -160,7 +164,7 @@ fun FloatingBallMorphCard(
                 width = FloatingBallTokens.expandedWidthDp,
                 height = FloatingBallTokens.expandedHeightDp,
             )
-            .graphicsLayer { alpha = cardAlpha },
+            .graphicsLayer { alpha = cardAlpha * cardOpacity.coerceIn(0f, 1f) },
         contentAlignment = AbsoluteAlignment.TopLeft,
     ) {
         Column(
@@ -215,8 +219,14 @@ fun FloatingBallMorphCard(
                         .zIndex(offsets.jumpZIndex)
                         .graphicsLayer { alpha = buttonsAlpha },
                 )
-                val centerConfig =
-                    resolveCenterButtonConfig(isApprovalPending, isStopEnabled, onAllow, onStop)
+                val centerConfig = resolveCenterButtonConfig(
+                    isApprovalPending = isApprovalPending,
+                    isStopEnabled = isStopEnabled,
+                    isSessionActive = isSessionActive,
+                    onAllow = onAllow,
+                    onToggleSession = onToggleSession,
+                    onStop = onStop,
+                )
 
                 FloatingBallActionButton(
                     icon = centerConfig.icon,
@@ -225,7 +235,6 @@ fun FloatingBallMorphCard(
                     backgroundColor = buttonBg,
                     contentColor = buttonIconTint,
                     enabled = progress >= 0.7f,
-                    spinOnClick = centerConfig.isToyMode,
                     modifier = Modifier
                         .absoluteOffset { IntOffset(offsets.stopX.roundToPx(), 0) }
                         .zIndex(offsets.stopZIndex)
@@ -261,6 +270,8 @@ fun FloatingBallExpandedCardContent(
     onMinimize: () -> Unit,
     onOpenDetail: () -> Unit,
     modifier: Modifier = Modifier,
+    isSessionActive: Boolean = false,
+    onToggleSession: () -> Unit = {},
     buttonsEnabled: Boolean = true,
 ) {
     val colors = MaterialTheme.colorScheme
@@ -300,8 +311,14 @@ fun FloatingBallExpandedCardContent(
                 enabled = buttonsEnabled,
                 modifier = Modifier.absoluteOffset(x = 0.dp, y = 0.dp),
             )
-            val centerConfig =
-                resolveCenterButtonConfig(isApprovalPending, isStopEnabled, onAllow, onStop)
+            val centerConfig = resolveCenterButtonConfig(
+                isApprovalPending = isApprovalPending,
+                isStopEnabled = isStopEnabled,
+                isSessionActive = isSessionActive,
+                onAllow = onAllow,
+                onToggleSession = onToggleSession,
+                onStop = onStop,
+            )
 
             FloatingBallActionButton(
                 icon = centerConfig.icon,
@@ -310,7 +327,6 @@ fun FloatingBallExpandedCardContent(
                 backgroundColor = buttonBg,
                 contentColor = buttonIconTint,
                 enabled = buttonsEnabled,
-                spinOnClick = centerConfig.isToyMode,
                 modifier = Modifier.absoluteOffset(x = step, y = 0.dp),
             )
             FloatingBallActionButton(
@@ -616,34 +632,38 @@ private fun PreviewWaitingApproval() {
 private data class CenterButtonConfig(
     val icon: ImageVector,
     val onClick: () -> Unit,
-    val isToyMode: Boolean,
     val contentDescription: String,
 )
 
 private fun resolveCenterButtonConfig(
     isApprovalPending: Boolean,
     isStopEnabled: Boolean,
+    isSessionActive: Boolean,
     onAllow: () -> Unit,
+    onToggleSession: () -> Unit,
     onStop: () -> Unit,
 ): CenterButtonConfig {
     return when {
         isApprovalPending -> CenterButtonConfig(
             Icons.Filled.Check,
             onAllow,
-            isToyMode = false,
             contentDescription = "Allow",
+        )
+        // WHY: session toggle outranks turn stop so one tap always ends the whole kept-alive session.
+        isSessionActive -> CenterButtonConfig(
+            Icons.Filled.Stop,
+            onToggleSession,
+            contentDescription = "Stop session",
         )
         isStopEnabled -> CenterButtonConfig(
             Icons.Filled.Pause,
             onStop,
-            isToyMode = false,
             contentDescription = "Stop",
         )
         else -> CenterButtonConfig(
-            Icons.Filled.AutoAwesome,
-            {},
-            isToyMode = true,
-            contentDescription = "Ready",
+            Icons.Filled.PlayArrow,
+            onToggleSession,
+            contentDescription = "Start session",
         )
     }
 }

@@ -404,3 +404,40 @@ internal fun ConfigureProtocolSettingsBlock(
         },
     )
 }
+
+@Composable
+internal fun ConfigureFallbackSettingsBlock(
+    uiState: ConfigureUiState,
+    fieldController: EditableDetailFieldController<ConfigureEditableField>,
+    onFallbackRankChange: (Int) -> Unit,
+) {
+    val maxRank = (uiState.savedConfigs.size - 1).coerceAtLeast(1)
+    val current = uiState.fallbackRankInput.coerceIn(0, maxRank)
+
+    SettingsConnectedGroup {
+        item { shape, isStandalone, _ ->
+            SettingExpandableSliderItem(
+                title = stringResource(R.string.ui_settings_configure_fallback_rank),
+                summary = stringResource(R.string.ui_settings_configure_fallback_rank_summary),
+                value = current.toFloat(),
+                onValueChange = { raw ->
+                    onFallbackRankChange(raw.roundToInt().coerceIn(0, maxRank))
+                },
+                valueRange = 0f..maxRank.toFloat(),
+                steps = (maxRank - 1).coerceAtLeast(0),
+                valueLabel = if (current == 0) "—" else "#$current",
+                startLabel = "—",
+                endLabel = "#$maxRank",
+                enabled = !uiState.isSaving && uiState.savedConfigs.size > 1,
+                shape = shape,
+                isStandaloneCard = isStandalone,
+                expanded = fieldController.expandedField == ConfigureEditableField.FallbackRank,
+                onExpandedChange = { expanded ->
+                    fieldController.onExpandedFieldChange(
+                        if (expanded) ConfigureEditableField.FallbackRank else null
+                    )
+                },
+            )
+        }
+    }
+}

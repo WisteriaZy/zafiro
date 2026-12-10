@@ -2,6 +2,7 @@ package com.niki914.zafiro.repo
 
 import com.niki914.zafiro.repo.SettingsJsonCodecUtils.array
 import com.niki914.zafiro.repo.SettingsJsonCodecUtils.boolean
+import com.niki914.zafiro.repo.SettingsJsonCodecUtils.int
 import com.niki914.zafiro.repo.SettingsJsonCodecUtils.long
 import com.niki914.zafiro.repo.SettingsJsonCodecUtils.obj
 import com.niki914.zafiro.repo.SettingsJsonCodecUtils.orEmptyObjects
@@ -47,6 +48,8 @@ data class SavedLlmConfig(
     val maxTokensText: String = "",
     val contextWindowText: String = "",
     val headers: Map<String, String> = emptyMap(),
+    // WHY: 0 disables the entry as a backup channel; 1..N is the switch order after the active channel fails.
+    val fallbackRank: Int = 0,
     val createdAt: Long = 0L,
     val updatedAt: Long = 0L,
 )
@@ -91,6 +94,13 @@ data class LlmConfigsDocument(
 ) {
     fun activeConfig(): SavedLlmConfig? {
         return configs.firstOrNull { it.id == activeId }
+    }
+
+    // WHY: ties break on createdAt so a duplicated rank still yields a deterministic switch order.
+    fun fallbackConfigs(primaryId: String?): List<SavedLlmConfig> {
+        return configs
+            .filter { it.id != primaryId && it.fallbackRank > 0 }
+            .sortedWith(compareBy({ it.fallbackRank }, { it.createdAt }))
     }
 }
 
@@ -217,6 +227,7 @@ internal object LlmConfigsSettingsCodec {
             ),
             createdAt = obj.long(CREATED_AT_KEY, 0L),
             updatedAt = obj.long(UPDATED_AT_KEY, 0L),
+            fallbackRank = obj.int(FALLBACK_RANK_KEY, 0).coerceIn(0, 99),
         )
     }
 
@@ -252,6 +263,7 @@ internal object LlmConfigsSettingsCodec {
                 ),
                 CREATED_AT_KEY to JsonPrimitive(config.createdAt),
                 UPDATED_AT_KEY to JsonPrimitive(config.updatedAt),
+                FALLBACK_RANK_KEY to JsonPrimitive(config.fallbackRank),
             )
         )
     }
@@ -279,4 +291,5 @@ internal object LlmConfigsSettingsCodec {
     private const val HEADERS_KEY = "headers"
     private const val CREATED_AT_KEY = "created_at"
     private const val UPDATED_AT_KEY = "updated_at"
+    private const val FALLBACK_RANK_KEY = "fallback_rank"
 }

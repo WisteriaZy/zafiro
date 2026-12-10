@@ -15,6 +15,7 @@ data class FloatingBallUiState(
     val preview: String? = null,
     val approvalRequest: ApprovalRequest? = null,
     val isStopEnabled: Boolean = false,
+    val isSessionActive: Boolean = false,
     val yRatio: Float = 0.68f,
     val lastOutcome: TurnOutcome? = null,
 ) {
@@ -31,10 +32,12 @@ sealed interface FloatingBallIntent {
     data object AllowApproval : FloatingBallIntent
     data object DenyApproval : FloatingBallIntent
     data object StopAgent : FloatingBallIntent
+    data object ToggleSession : FloatingBallIntent
     data object JumpToApp : FloatingBallIntent
     data class UpdateDockSide(val dockSide: DockSide) : FloatingBallIntent
     data class UpdateSubmerged(val submerged: Boolean) : FloatingBallIntent
     data class UpdatePosition(val yRatio: Float) : FloatingBallIntent
+    data class UpdateSessionActive(val active: Boolean) : FloatingBallIntent
     data class UpdateAgentStatus(
         val preview: String?,
         val isRunning: Boolean,
@@ -47,6 +50,8 @@ sealed interface FloatingBallIntent {
 sealed interface FloatingBallEffect {
     data object LaunchApp : FloatingBallEffect
     data object RequestStopAgent : FloatingBallEffect
+    data object StartSession : FloatingBallEffect
+    data object StopSession : FloatingBallEffect
     data class SettleApproval(val decision: ApprovalDecision) : FloatingBallEffect
     data object ExpandCard : FloatingBallEffect
     data class CollapseCard(val snapDock: DockSide?) : FloatingBallEffect
@@ -111,6 +116,20 @@ class FloatingBallViewModel :
 
             FloatingBallIntent.StopAgent -> {
                 sendEffect(FloatingBallEffect.RequestStopAgent)
+            }
+
+            FloatingBallIntent.ToggleSession -> {
+                if (currentState.isSessionActive) {
+                    sendEffect(FloatingBallEffect.StopSession)
+                } else {
+                    sendEffect(FloatingBallEffect.StartSession)
+                }
+            }
+
+            is FloatingBallIntent.UpdateSessionActive -> {
+                if (intent.active != currentState.isSessionActive) {
+                    updateState { copy(isSessionActive = intent.active) }
+                }
             }
 
             FloatingBallIntent.JumpToApp -> {

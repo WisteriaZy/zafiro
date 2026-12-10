@@ -9,6 +9,9 @@ import kotlinx.serialization.json.Json
 
 const val DEFAULT_COMPACTION_THRESHOLD_PERCENT: Int = 70
 
+const val DEFAULT_SESSION_PROMPT: String = "继续"
+const val DEFAULT_SESSION_MAX_ROUNDS: Int = 30
+
 @Serializable
 internal data class AppStateSettings(
     @SerialName("onboarding_completed")
@@ -61,6 +64,16 @@ internal data class AppStateSettings(
     val floatingBallOpacityPercent: Int = 60,
     @SerialName("floating_ball_submerged_offset_dp")
     val floatingBallSubmergedOffsetDp: Int = 8,
+    @SerialName("floating_ball_expanded_opacity_percent")
+    val floatingBallExpandedOpacityPercent: Int = 100,
+    @SerialName("floating_ball_session_prompt")
+    val floatingBallSessionPrompt: String = DEFAULT_SESSION_PROMPT,
+    @SerialName("floating_ball_session_max_rounds")
+    val floatingBallSessionMaxRounds: Int = DEFAULT_SESSION_MAX_ROUNDS,
+    @SerialName("keep_alive_enabled")
+    val keepAliveEnabled: Boolean = false,
+    @SerialName("keep_alive_accessibility_armed")
+    val keepAliveAccessibilityArmed: Boolean = false,
     @SerialName("last_notified_update_version")
     val lastNotifiedUpdateVersion: String = "",
     @SerialName("voice_assistant_isolated_session")
@@ -112,6 +125,9 @@ internal object AppStateSettingsCodec {
                     contextCompactionThresholdPercent = sanitizedCompactionThreshold,
                     floatingBallOpacityPercent = fixed.floatingBallOpacityPercent.coerceIn(10, 100),
                     floatingBallSubmergedOffsetDp = fixed.floatingBallSubmergedOffsetDp.coerceIn(0, 35),
+                    floatingBallExpandedOpacityPercent =
+                        fixed.floatingBallExpandedOpacityPercent.coerceIn(10, 100),
+                    floatingBallSessionMaxRounds = fixed.floatingBallSessionMaxRounds.coerceIn(1, 200),
                 )
             }
         } catch (_: SerializationException) {

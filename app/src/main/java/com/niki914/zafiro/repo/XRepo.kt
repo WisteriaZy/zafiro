@@ -104,6 +104,11 @@ object XRepo {
         stopRoundOnCommandDenyField.flow.value = true
         floatingBallOpacityPercentField.flow.value = 60
         floatingBallSubmergedOffsetDpField.flow.value = 8
+        floatingBallExpandedOpacityPercentField.flow.value = 100
+        floatingBallSessionPromptField.flow.value = "继续"
+        floatingBallSessionMaxRoundsField.flow.value = 30
+        keepAliveEnabledField.flow.value = false
+        keepAliveAccessibilityArmedField.flow.value = false
         languageTagField.flow.value = ""
         phoneUseConsentGrantedField.flow.value = false
         mcpService.resetForTest()
@@ -541,6 +546,70 @@ object XRepo {
     suspend fun setFloatingBallSubmergedOffsetDp(value: Int) =
         floatingBallSubmergedOffsetDpField.set(value)
 
+    private val floatingBallExpandedOpacityPercentField = ReactiveAppStateField(
+        default = 100,
+        select = { floatingBallExpandedOpacityPercent },
+        update = { copy(floatingBallExpandedOpacityPercent = it) },
+    )
+    val floatingBallExpandedOpacityPercentSetting: MutableStateFlow<Int>
+        get() = floatingBallExpandedOpacityPercentField.flow
+
+    suspend fun floatingBallExpandedOpacityPercent(): Int =
+        floatingBallExpandedOpacityPercentField.get()
+
+    suspend fun setFloatingBallExpandedOpacityPercent(value: Int) =
+        floatingBallExpandedOpacityPercentField.set(value)
+
+    private val floatingBallSessionPromptField = ReactiveAppStateField(
+        default = DEFAULT_SESSION_PROMPT,
+        select = { floatingBallSessionPrompt },
+        update = { copy(floatingBallSessionPrompt = it) },
+    )
+    val floatingBallSessionPromptSetting: MutableStateFlow<String>
+        get() = floatingBallSessionPromptField.flow
+
+    suspend fun floatingBallSessionPrompt(): String = floatingBallSessionPromptField.get()
+
+    suspend fun setFloatingBallSessionPrompt(value: String) =
+        floatingBallSessionPromptField.set(value)
+
+    private val floatingBallSessionMaxRoundsField = ReactiveAppStateField(
+        default = DEFAULT_SESSION_MAX_ROUNDS,
+        select = { floatingBallSessionMaxRounds },
+        update = { copy(floatingBallSessionMaxRounds = it) },
+    )
+    val floatingBallSessionMaxRoundsSetting: MutableStateFlow<Int>
+        get() = floatingBallSessionMaxRoundsField.flow
+
+    suspend fun floatingBallSessionMaxRounds(): Int = floatingBallSessionMaxRoundsField.get()
+
+    suspend fun setFloatingBallSessionMaxRounds(value: Int) =
+        floatingBallSessionMaxRoundsField.set(value)
+
+    private val keepAliveEnabledField = ReactiveAppStateField(
+        default = false,
+        select = { keepAliveEnabled },
+        update = { copy(keepAliveEnabled = it) },
+    )
+    val keepAliveEnabledSetting: MutableStateFlow<Boolean> get() = keepAliveEnabledField.flow
+
+    suspend fun keepAliveEnabled(): Boolean = keepAliveEnabledField.get()
+
+    suspend fun setKeepAliveEnabled(value: Boolean) = keepAliveEnabledField.set(value)
+
+    private val keepAliveAccessibilityArmedField = ReactiveAppStateField(
+        default = false,
+        select = { keepAliveAccessibilityArmed },
+        update = { copy(keepAliveAccessibilityArmed = it) },
+    )
+    val keepAliveAccessibilityArmedSetting: MutableStateFlow<Boolean>
+        get() = keepAliveAccessibilityArmedField.flow
+
+    suspend fun keepAliveAccessibilityArmed(): Boolean = keepAliveAccessibilityArmedField.get()
+
+    suspend fun setKeepAliveAccessibilityArmed(value: Boolean) =
+        keepAliveAccessibilityArmedField.set(value)
+
     private val phoneUseConsentGrantedField = ReactiveAppStateField(
         default = false,
         select = { phoneUseConsentGranted },
@@ -831,6 +900,14 @@ class LlmConfigsApi internal constructor(
     suspend fun list(): List<SavedLlmConfig> = document().configs
 
     suspend fun active(): SavedLlmConfig? = document().activeConfig()
+
+    suspend fun fallbackIds(configId: String?): List<String> {
+        val doc = document()
+        val primaryId = configId?.trim()?.takeIf { it.isNotBlank() }
+            ?.takeIf { id -> doc.configs.any { it.id == id } }
+            ?: doc.activeId
+        return doc.fallbackConfigs(primaryId).map { it.id }
+    }
 
     suspend fun prompt(): String = document().prompt
 

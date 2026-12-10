@@ -10,4 +10,5 @@ enum class ConfigureEditableField {
     MaxTokens,
     ContextWindow,
     Thinking,
+    FallbackRank,
 }

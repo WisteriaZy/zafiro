@@ -10,7 +10,6 @@ import com.niki914.okia.message.ContentBlock
 import com.niki914.xposed.api.util.LockState
 import com.niki914.zafiro.chat.agentic.stream.LlmStreamEventMapper
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.channels.SendChannel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 
@@ -40,7 +39,7 @@ internal class LlmStreamPipeline {
         query: String,
         images: List<ContentBlock.Image>,
         systemPrompt: String,
-        channel: SendChannel<LlmStreamEvent>,
+        sink: suspend (LlmStreamEvent) -> Unit,
     ) {
         turnActiveFlow.value = true
         val startedAtMs = System.currentTimeMillis()
@@ -53,7 +52,7 @@ internal class LlmStreamPipeline {
             if (event is LlmStreamEvent.Error || event is LlmStreamEvent.Completed) {
                 streamTerminated = true
             }
-            channel.send(event)
+            sink(event)
         }
 
         try {

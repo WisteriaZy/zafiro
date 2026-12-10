@@ -507,6 +507,15 @@
     <string name="ui_settings_floating_ball_opacity_summary">Прозрачность плавающего шара при закреплении у края экрана</string>
     <string name="ui_settings_floating_ball_submerged_offset">Глубина скрытия у края</string>
     <string name="ui_settings_floating_ball_submerged_offset_summary">Расстояние, на которое шар прячется за край экрана</string>
+    <string name="ui_settings_floating_ball_expanded_opacity">Прозрачность в развёрнутом виде</string>
+    <string name="ui_settings_floating_ball_expanded_opacity_summary">Прозрачность плавающего шара в развёрнутом состоянии</string>
+    <string name="ui_settings_floating_ball_session_prompt">Подсказка продолжения</string>
+    <string name="ui_settings_floating_ball_session_prompt_summary">Подсказка, которая отправляется автоматически, когда модель завершает ход в режиме поддержания сессии</string>
+    <string name="ui_settings_floating_ball_session_prompt_placeholder">Например: продолжай</string>
+    <string name="ui_settings_floating_ball_session_max_rounds">Максимум автопродолжений</string>
+    <string name="ui_settings_floating_ball_session_max_rounds_summary">Сессия завершается после указанного числа автопродолжений, чтобы ограничить расход</string>
+    <string name="ui_settings_keep_alive">Поддержание в фоне</string>
+    <string name="ui_settings_keep_alive_summary">Использует foreground-сервис, Shizuku и контроль доступности, чтобы процесс оставался живым</string>
     <string name="ui_settings_general_resident_notification">Постоянное уведомление</string>
     <string name="ui_settings_general_resident_notification_summary">Показывает текущее состояние и кнопки управления в шторке уведомлений</string>
     <string name="ui_settings_general_turn_notification">Уведомления о событиях раунда</string>
@@ -566,6 +575,8 @@
     <string name="ui_settings_configure_protocol_hint">После смены протокола проверьте, что адрес соответствует протоколу.</string>
     <string name="ui_settings_configure_thinking_label">Уровень размышлений</string>
     <string name="ui_settings_configure_thinking_hint">По умолчанию используется поведение модели. Уменьшите уровень, если провайдер отклоняет запрос.</string>
+    <string name="ui_settings_configure_fallback_rank">Порядок резервных каналов</string>
+    <string name="ui_settings_configure_fallback_rank_summary">При сбое основного канала каналы пробуются в этом порядке; 0 отключает резерв</string>
     <string name="ui_home_model_sheet_title">Текущая конфигурация</string>
     <string name="ui_home_model_sheet_section_config">Конфигурация</string>
     <string name="ui_home_model_sheet_section_thinking">Интенсивность размышлений</string>

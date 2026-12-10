@@ -547,6 +547,15 @@
     <string name="ui_settings_floating_ball_opacity_summary">Transparencia de la bola flotante cuando está acoplada al borde</string>
     <string name="ui_settings_floating_ball_submerged_offset">Profundidad de acople</string>
     <string name="ui_settings_floating_ball_submerged_offset_summary">Distancia retraída en el borde de la pantalla al acoplar</string>
+    <string name="ui_settings_floating_ball_expanded_opacity">Opacidad expandida</string>
+    <string name="ui_settings_floating_ball_expanded_opacity_summary">Transparencia de la burbuja flotante cuando está expandida</string>
+    <string name="ui_settings_floating_ball_session_prompt">Indicación de continuación</string>
+    <string name="ui_settings_floating_ball_session_prompt_summary">Indicación que se envía automáticamente cuando el modelo termina un turno con la sesión mantenida</string>
+    <string name="ui_settings_floating_ball_session_prompt_placeholder">Por ejemplo: continúa</string>
+    <string name="ui_settings_floating_ball_session_max_rounds">Máximo de continuaciones automáticas</string>
+    <string name="ui_settings_floating_ball_session_max_rounds_summary">Finaliza la sesión tras este número de continuaciones automáticas para limitar el consumo</string>
+    <string name="ui_settings_keep_alive">Mantener en segundo plano</string>
+    <string name="ui_settings_keep_alive_summary">Usa un servicio en primer plano, Shizuku y la vigilancia de accesibilidad para mantenerse activo</string>
     <string name="ui_settings_general_resident_notification">Notificación residente</string>
     <string name="ui_settings_general_resident_notification_summary">Mostrar estado en vivo y accesos directos en el panel de notificaciones</string>
     <string name="ui_settings_general_turn_notification">Notificaciones de eventos de turnos</string>
@@ -606,6 +615,8 @@
     <string name="ui_settings_configure_protocol_hint">Tras cambiar el protocolo, asegúrese de que el endpoint sea compatible con dicho protocolo.</string>
     <string name="ui_settings_configure_thinking_label">Esfuerzo de razonamiento</string>
     <string name="ui_settings_configure_thinking_hint">Sigue la configuración predeterminada del modelo. Reduzca la intensidad si el proveedor rechaza la solicitud.</string>
+    <string name="ui_settings_configure_fallback_rank">Orden de canales de respaldo</string>
+    <string name="ui_settings_configure_fallback_rank_summary">Los canales se prueban en este orden si falla el principal; 0 lo desactiva como respaldo</string>
     <string name="ui_home_model_sheet_title">Configuración actual</string>
     <string name="ui_home_model_sheet_section_config">Configuración</string>
     <string name="ui_home_model_sheet_section_thinking">Intensidad de razonamiento</string>

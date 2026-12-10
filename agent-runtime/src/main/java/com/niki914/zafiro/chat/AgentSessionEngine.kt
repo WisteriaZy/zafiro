@@ -44,6 +44,8 @@ class AgentSessionEngine {
     companion object {
         const val LOG_TAG = "niki914_zafiro_AgentSessionEngine"
         const val NO_IDLE_TIMEOUT_SECONDS = Long.MAX_VALUE / 1000
+
+        private const val PRIMARY_CANDIDATE = "primary"
     }
 
     fun interface OkiaFactory {
@@ -147,10 +149,15 @@ class AgentSessionEngine {
         }
     }
 
-    suspend fun refresh(restore: SessionSnapshot? = null): LlmRuntimeSnapshot = refreshMutex.withLock {
+    suspend fun refresh(
+        restore: SessionSnapshot? = null,
+        configIdOverride: String? = null,
+    ): LlmRuntimeSnapshot = refreshMutex.withLock {
         val refreshStartedAtMs = System.currentTimeMillis()
         val gateway = RuntimeEnvironment.awaitSettingsGateway()
-        val llmConfig = gateway.readLlmConfig(configId = boundConfigId.takeIf { it.isNotBlank() })
+        val llmConfig = gateway.readLlmConfig(
+            configId = configIdOverride ?: boundConfigId.takeIf { it.isNotBlank() }
+        )
         if (restore == null) {
             sessionAssembler.validateLlmConfig(llmConfig)
         }
@@ -160,8 +167,7 @@ class AgentSessionEngine {
         Logger.i(
             LOG_TAG,
             "config read provider=${llmConfig.provider} model=${llmConfig.model} " +
-                    "maxTokens=${llmConfig.maxTokens} contextWindow=${llmConfig.contextWindowTokens} " +
-                    "hasApiKey=${llmConfig.apiKey.isNotBlank()} hasProxy=${llmConfig.proxy.isNotBlank()}"
+                    "maxTokens=${llmConfig.maxTokens} hasApiKey=${llmConfig.apiKey.isNotBlank()}"
         )
         val protocol = LlmProtocol.fromWire(llmConfig.protocol)
         val runtimeMcpServers = runCatchingCancellable {
@@ -188,8 +194,7 @@ class AgentSessionEngine {
         Logger.i(
             LOG_TAG,
             "tools resolved builtin=${resolvedTools.builtinTools.size} " +
-                    "py=${resolvedTools.customPyTools.size} " +
-                    "mcpServers=${resolvedTools.mcpServers.size}"
+                    "py=${resolvedTools.customPyTools.size} mcp=${resolvedTools.mcpServers.size}"
         )
         val configWithoutRuntimePrompt = ResolvedLlmConfig(
             endpoint = llmConfig.endpoint,
@@ -301,106 +306,104 @@ class AgentSessionEngine {
         images: List<ContentBlock.Image> = emptyList(),
         files: List<FileRef> = emptyList(),
     ): Flow<LlmStreamEvent> = channelFlow {
-        try {
-            val state = try {
-                refresh()
-                runtimeState
+        val candidates = resolveChannelCandidates(boundConfigId)
+
+        var effectiveQuery: String? = null
+        var candidateIndex = 0
+        while (true) {
+            val candidateId = candidates[candidateIndex]
+            val hasNextCandidate = candidateIndex < candidates.lastIndex
+            var failure: Throwable? = null
+            var state: RuntimeState? = null
+            try {
+                refresh(configIdOverride = candidateId)
+                state = runtimeState
             } catch (throwable: Throwable) {
                 if (throwable is CancellationException) {
                     throw throwable
                 }
-                runtimeState ?: run {
-                    val code = throwable.toUserErrorCode()
-                    val message = throwable.message?.trim()?.ifEmpty { null }
-                    Logger.e(
-                        LOG_TAG,
-                        "refresh failed errorType=${throwable.eventTypeName()} message=$message"
-                    )
-                    send(
-                        LlmStreamEvent.Error(
-                            message = message,
-                            throwable = throwable,
-                            code = code,
-                        )
-                    )
-                    return@channelFlow
+                failure = throwable
+                Logger.w(
+                    LOG_TAG,
+                    "refresh failed candidate=${candidateId ?: PRIMARY_CANDIDATE} " +
+                            "errorType=${throwable.eventTypeName()}"
+                )
+                if (hasNextCandidate) {
+                    candidateIndex++
+                    continue
                 }
+                // WHY: a session warmed by an earlier turn is still usable when only the settings read failed.
+                state = runtimeState
             }
-            if (state == null) {
-                send(LlmStreamEvent.Error(message = null, code = null))
+            val runtime = state
+            if (runtime == null) {
+                send(
+                    LlmStreamEvent.Error(
+                        message = failure?.message?.trim()?.ifEmpty { null },
+                        throwable = failure,
+                        code = failure?.toUserErrorCode(),
+                    )
+                )
                 return@channelFlow
             }
-            Logger.i(
-                LOG_TAG,
-                "refresh ok model=${state.snapshot.config.model} " +
-                        "builtin=${state.snapshot.tools.builtinTools.size} " +
-                        "py=${state.snapshot.tools.customPyTools.size} " +
-                        "mcp=${state.snapshot.tools.mcpServers.size}"
-            )
+            Logger.i(LOG_TAG, "refresh ok candidate=${candidateId ?: PRIMARY_CANDIDATE}")
 
-            val notifications = TerminalSessionPool.drainPendingNotifications()
-            val mcpNotice = prefixComposer.mcpNotice(state.okia)
-            val codemodeNotice = prefixComposer.codemodeNamespaceNotice(
-                codeModeEnabled = toolSynchronizer.isCodeModeEnabled(state.snapshot.tools),
-                tools = state.snapshot.tools,
-            )
-            val injection = prefixComposer.buildInjectionPrefixes(
-                files = files,
-                mcpNotice = mcpNotice,
-                notifications = notifications,
-                codemodeNotice = codemodeNotice,
-            )
-            if (injection != null) {
-                Logger.i(
-                    LOG_TAG,
-                    "prefixes injected files=${files.size} mcp=${mcpNotice != null} " +
-                            "notifications=${notifications.size} " +
-                            "chars=${injection.length}"
+            if (effectiveQuery == null) {
+                val notifications = TerminalSessionPool.drainPendingNotifications()
+                val mcpNotice = prefixComposer.mcpNotice(runtime.okia)
+                val codemodeNotice = prefixComposer.codemodeNamespaceNotice(
+                    codeModeEnabled = toolSynchronizer.isCodeModeEnabled(runtime.snapshot.tools),
+                    tools = runtime.snapshot.tools,
                 )
-            }
-            val effectiveQuery = if (injection != null) {
-                injection + "\n\n" + query
-            } else {
-                query
+                val injection = prefixComposer.buildInjectionPrefixes(
+                    files = files,
+                    mcpNotice = mcpNotice,
+                    notifications = notifications,
+                    codemodeNotice = codemodeNotice,
+                )
+                if (injection != null) {
+                    Logger.i(LOG_TAG, "prefixes injected count=${notifications.size} chars=${injection.length}")
+                }
+                effectiveQuery = if (injection != null) {
+                    injection + "\n\n" + query
+                } else {
+                    query
+                }
+
+                val currentTokens = contextTokensOf(runtime.okia.conversation.value) ?: 0L
+                val autoCompacted = compactor.compact(
+                    session = runtime.okia,
+                    force = false,
+                    contextTokens = currentTokens,
+                    contextWindow = contextWindowTokens.value,
+                )
+                if (autoCompacted) {
+                    Metrics.chatCompact("auto")
+                }
             }
 
-            val currentSession = state.okia
-            val contextTokens = contextTokensOf(currentSession.conversation.value) ?: 0L
-            val contextWindow = contextWindowTokens.value
-            val autoCompacted = compactor.compact(
-                session = currentSession,
-                force = false,
-                contextTokens = contextTokens,
-                contextWindow = contextWindow,
-            )
-            if (autoCompacted) {
-                Metrics.chatCompact("auto")
-            }
+            val attemptSession = runtime.okia
+            val anchorLeafId = attemptSession.conversation.value.leafId
+            val gate = ChannelFailoverGate { event -> send(event) }
 
             streamPipeline.execute(
-                session = state.okia,
-                query = effectiveQuery,
+                session = attemptSession,
+                query = effectiveQuery ?: query,
                 images = images,
-                systemPrompt = state.snapshot.config.finalSystemPrompt,
-                channel = this,
-            )
-        } catch (throwable: Throwable) {
-            if (throwable is CancellationException) {
-                throw throwable
-            }
-            Logger.e(
-                LOG_TAG,
-                "stream error stage=outer code=${throwable.toUserErrorCode()} " +
-                        "errorType=${throwable.eventTypeName()} " +
-                        "message=${throwable.message}"
-            )
-            send(
-                LlmStreamEvent.Error(
-                    message = throwable.message?.trim()?.ifEmpty { null },
-                    throwable = throwable,
-                    code = throwable.toUserErrorCode(),
+                systemPrompt = runtime.snapshot.config.finalSystemPrompt,
+            ) { event -> gate.accept(event) }
+
+            if (gate.shouldSwitch(hasNextCandidate)) {
+                gate.switchToBackup(
+                    attemptSession, anchorLeafId, candidateId ?: PRIMARY_CANDIDATE,
+                    candidates[candidateIndex + 1], candidateIndex + 1, candidates.size,
                 )
-            )
+                candidateIndex++
+                continue
+            }
+
+            gate.flush()
+            return@channelFlow
         }
     }.flowOn(Dispatchers.IO)
 

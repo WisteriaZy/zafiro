@@ -93,6 +93,7 @@ data class ConfigureUiState(
     val apiKeyVisible: Boolean = false,
     val protocolWireId: String = LlmProtocol.Default.wireId,
     val thinkingLevelWire: String = "",
+    val fallbackRankInput: Int = 0,
     val supportsImages: Boolean = true,
     @param:StringRes val nameErrorResId: Int? = null,
     @param:StringRes val endpointErrorResId: Int? = null,
@@ -135,6 +136,7 @@ data class ConfigureSnapshot(
     val apiKey: String,
     val protocolWireId: String,
     val thinkingLevelWire: String,
+    val fallbackRank: Int,
     val supportsImages: Boolean,
     val prompt: String,
     val proxy: String,
@@ -155,6 +157,7 @@ val ConfigureFormSpec = buildFormSpec<ConfigureSnapshot, String> {
     field("headers", R.string.mcp_field_headers) { it.headers to it.headersInputFallback }
     field("protocol", R.string.ui_settings_configure_protocol_label) { it.protocolWireId }
     field("thinking", R.string.ui_settings_configure_thinking_label) { it.thinkingLevelWire }
+    field("fallback", R.string.ui_settings_configure_fallback_rank) { it.fallbackRank }
     field("vision", R.string.ui_settings_configure_vision_label) { it.supportsImages }
     field("maxTokens", R.string.ui_settings_configure_max_tokens_label) { it.maxTokens }
     field("contextWindow", R.string.ui_settings_configure_context_window_label) { it.contextWindow }
@@ -196,6 +199,7 @@ sealed interface ConfigureIntent {
     data class UpdateHeaders(val value: String) : ConfigureIntent
     data class SelectProtocol(val wireId: String) : ConfigureIntent
     data class UpdateThinkingLevel(val wireValue: String) : ConfigureIntent
+    data class UpdateFallbackRank(val rank: Int) : ConfigureIntent
     data class UpdateSupportsImages(val enabled: Boolean) : ConfigureIntent
     data class UpdatePrompt(val value: String) : ConfigureIntent
     data class UpdateProxy(val value: String) : ConfigureIntent
@@ -340,6 +344,10 @@ class ConfigureViewModel internal constructor(
 
             is ConfigureIntent.UpdateThinkingLevel -> updateState {
                 copy(thinkingLevelWire = intent.wireValue)
+            }
+
+            is ConfigureIntent.UpdateFallbackRank -> updateState {
+                copy(fallbackRankInput = intent.rank.coerceIn(0, 99))
             }
 
             is ConfigureIntent.UpdateSupportsImages -> updateState {
@@ -501,6 +509,7 @@ class ConfigureViewModel internal constructor(
                 apiKeyVisible = false,
                 protocolWireId = providerSpec.defaultProtocol,
                 thinkingLevelWire = ThinkingLevel.Default.wireValue,
+                fallbackRankInput = 0,
                 nameErrorResId = null,
                 endpointErrorResId = null,
                 modelErrorResId = null,
@@ -557,6 +566,7 @@ class ConfigureViewModel internal constructor(
                 apiKeyVisible = false,
                 protocolWireId = providerSpec.defaultProtocol,
                 thinkingLevelWire = ThinkingLevel.Default.wireValue,
+                fallbackRankInput = 0,
                 nameErrorResId = null,
                 endpointErrorResId = null,
                 modelErrorResId = null,
@@ -609,6 +619,7 @@ class ConfigureViewModel internal constructor(
                 apiKeyVisible = false,
                 protocolWireId = LlmProtocol.fromWire(target.protocol).wireId,
                 thinkingLevelWire = target.thinkingLevel,
+                fallbackRankInput = target.fallbackRank,
                 supportsImages = target.supportsImages,
                 nameErrorResId = null,
                 endpointErrorResId = null,
@@ -1067,6 +1078,7 @@ private fun ConfigureUiState.toSavedLlmConfig(): SavedLlmConfig {
         availableModels = availableModels,
         protocol = protocolWireId,
         thinkingLevel = thinkingLevelWire,
+        fallbackRank = fallbackRankInput,
         supportsImages = supportsImages,
         prompt = promptInput.trim(),
         proxy = proxyInput,
@@ -1092,6 +1104,7 @@ private fun ConfigureUiState.toSettingsSnapshot(): ConfigureSnapshot {
         apiKey = LlmConfigSanitizer.sanitizeApiKey(apiKeyInput),
         protocolWireId = protocolWireId,
         thinkingLevelWire = thinkingLevelWire,
+        fallbackRank = fallbackRankInput,
         supportsImages = supportsImages,
         prompt = promptInput.trim(),
         proxy = proxyInput.trim(),

@@ -1,0 +1,80 @@
+name: CI Build
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v4
+        with:
+          packages: ''
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Configure signing
+        env:
+          KEYSTORE_BASE64: ${{ secrets.SIGNING_KEYSTORE_BASE64 }}
+          STORE_PW: ${{ secrets.SIGNING_STORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.SIGNING_KEY_ALIAS }}
+          KEY_PW: ${{ secrets.SIGNING_KEY_PASSWORD }}
+        run: |
+          mkdir -p ~/.android_packing
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            printf '%s' "$KEYSTORE_BASE64" | base64 -d > ~/.android_packing/zafiro.jks
+            STORE_PASSWORD="$STORE_PW"
+            ALIAS="$KEY_ALIAS"
+            KEYPASS="$KEY_PW"
+          else
+            echo "No signing secrets configured; generating a throwaway key for CI artifacts."
+            keytool -genkeypair -v \
+              -keystore ~/.android_packing/zafiro.jks \
+              -storepass ci-throwaway -keypass ci-throwaway -alias ci-zafiro \
+              -keyalg RSA -keysize 2048 -validity 3650 \
+              -dname "CN=Zafiro CI, OU=CI, O=Zafiro, C=CN"
+            STORE_PASSWORD="ci-throwaway"
+            ALIAS="ci-zafiro"
+            KEYPASS="ci-throwaway"
+          fi
+          {
+            printf 'RELEASE_STORE_PASSWORD=%s\n' "$STORE_PASSWORD"
+            printf 'RELEASE_KEY_ALIAS=%s\n' "$ALIAS"
+            printf 'RELEASE_KEY_PASSWORD=%s\n' "$KEYPASS"
+          } > ~/.android_packing/signing.properties
+
+      - name: Build release APK
+        run: ./gradlew assembleRelease --no-daemon --stacktrace
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: zafiro-ci-apk
+          path: app/build/outputs/apk/release/app-release.apk
+          if-no-files-found: error

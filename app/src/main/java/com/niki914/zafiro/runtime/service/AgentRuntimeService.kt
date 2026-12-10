@@ -27,6 +27,7 @@ import com.niki914.zafiro.api.model.ApprovalDecision
 import com.niki914.zafiro.api.model.TurnFailureCode
 import com.niki914.zafiro.api.model.isRunning
 import com.niki914.zafiro.app.MainActivity
+import com.niki914.zafiro.app.keepalive.KeepAliveController
 import com.niki914.zafiro.app.notification.ResidentNotificationBuilder
 import com.niki914.zafiro.app.notification.ResidentNotificationManager
 import com.niki914.zafiro.app.notification.TurnNotificationManager
@@ -132,6 +133,14 @@ class AgentRuntimeService : Service() {
         super.onDestroy()
     }
 
+    // WHY: swiping the task away leaves START_STICKY to the OS, which is unreliable on OEM ROMs; arm the tick instead.
+    override fun onTaskRemoved(rootIntent: Intent?) {
+        if (XRepo.keepAliveEnabledSetting.value) {
+            KeepAliveController.scheduleNextTick(this)
+        }
+        super.onTaskRemoved(rootIntent)
+    }
+
     private val agentManager: AgentManager get() = requireService()
     private val agentControl: AgentControl get() = requireService()
     private val notificationChannelManager: NotificationChannelManager get() = requireService()
@@ -163,6 +172,8 @@ class AgentRuntimeService : Service() {
         fun notifyUpdate() {
             instance?.updateResidentNotification()
         }
+
+        fun isRunning(): Boolean = instance != null
     }
 
     fun updateResidentNotification() {

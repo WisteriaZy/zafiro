@@ -1,6 +1,7 @@
 package com.niki914.zafiro.repo
 
 import com.niki914.logging.Logger
+import com.niki914.zafiro.api.util.runCatchingCancellable
 import com.niki914.zafiro.settings.MemoryMutationResult
 import com.niki914.zafiro.settings.RuntimeSettingsGateway
 import com.niki914.zafiro.settings.model.DEFAULT_CONTEXT_WINDOW_TOKENS
@@ -91,6 +92,12 @@ class XRepoRuntimeGateway(
             envContext = doc.envContext,
             headers = active?.headers.orEmpty(),
         )
+    }
+
+    override suspend fun readLlmFallbackConfigIds(configId: String?): List<String> {
+        return runCatchingCancellable { repo.llmConfigs.fallbackIds(configId) }
+            .onFailure { Logger.w(LOG_TAG, "fallback id resolution failed: ${it.message}") }
+            .getOrDefault(emptyList())
     }
 
     private suspend fun resolveTokenCount(

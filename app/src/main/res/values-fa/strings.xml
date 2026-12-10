@@ -553,6 +553,15 @@
     <string name="ui_settings_floating_ball_opacity_summary">شفافیت گوی شناور وقتی به لبه صفحه چسبیده است</string>
     <string name="ui_settings_floating_ball_submerged_offset">عمق جمع شدن در لبه</string>
     <string name="ui_settings_floating_ball_submerged_offset_summary">فاصله‌ای که هنگام توقف به داخل لبه صفحه فرو می‌رود</string>
+    <string name="ui_settings_floating_ball_expanded_opacity">شفافیت در حالت باز</string>
+    <string name="ui_settings_floating_ball_expanded_opacity_summary">شفافیت حباب شناور هنگام باز بودن</string>
+    <string name="ui_settings_floating_ball_session_prompt">پیام ادامهٔ نشست</string>
+    <string name="ui_settings_floating_ball_session_prompt_summary">پیامی که هنگام زنده نگه داشتن نشست، پس از پایان نوبت مدل خودکار ارسال می‌شود</string>
+    <string name="ui_settings_floating_ball_session_prompt_placeholder">برای نمونه: ادامه بده</string>
+    <string name="ui_settings_floating_ball_session_max_rounds">حداکثر ادامه‌های خودکار</string>
+    <string name="ui_settings_floating_ball_session_max_rounds_summary">پس از این تعداد ادامهٔ خودکار، نشست پایان می‌یابد تا مصرف محدود بماند</string>
+    <string name="ui_settings_keep_alive">زنده نگه داشتن در پس‌زمینه</string>
+    <string name="ui_settings_keep_alive_summary">با سرویس پیش‌زمینه، Shizuku و پایش دسترس‌پذیری برنامه را زنده نگه می‌دارد</string>
     <string name="ui_settings_general_resident_notification">اعلان ماندگار</string>
     <string name="ui_settings_general_resident_notification_summary">نمایش وضعیت زنده و ورودی کنترل در نوار اعلان</string>
     <string name="ui_settings_general_turn_notification">یادآوری رویداد نوبت</string>
@@ -606,6 +615,8 @@
     <string name="ui_settings_configure_protocol_hint">پس از تعویض پروتکل، مطمئن شوید نقطه پایانی با آن می‌خواند.</string>
     <string name="ui_settings_configure_thinking_label">میزان تفکر</string>
     <string name="ui_settings_configure_thinking_hint">به‌طور پیش‌فرض از تنظیم مدل پیروی می‌کند. اگر سرویس‌دهنده خطا داد، میزان را کم کنید.</string>
+    <string name="ui_settings_configure_fallback_rank">ترتیب کانال‌های پشتیبان</string>
+    <string name="ui_settings_configure_fallback_rank_summary">در صورت خطای کانال اصلی، کانال‌ها به این ترتیب امتحان می‌شوند؛ مقدار ۰ یعنی استفاده نشود</string>
     <string name="ui_home_model_sheet_title">پیکربندی فعلی</string>
     <string name="ui_home_model_sheet_section_config">پیکربندی</string>
     <string name="ui_home_model_sheet_section_thinking">شدت تفکر</string>
